@@ -8,7 +8,9 @@ title: Quickstart
 The **PaperOS Developer API** lets your app read and write the data in a PaperOS
 organization (a "workspace"): pull reports such as capital statements and
 investor lists, submit forms such as statements built from bank or accounting exports,
-add and update records, and keep your own database in sync.
+add and update records, and keep your own database in sync. It also lists what
+workspaces have sent or shared with the signed-in user: documents, rooms, and
+shared reports.
 
 This quickstart covers the common jobs. The [full API reference](/reference/)
 documents everything else (OIDC clients, workflows, and more).
@@ -41,13 +43,23 @@ first. Build against staging; they will reach production afterwards.
 
 ## What counts as the Developer API
 
-| Path            | What it is                                                         |
-| --------------- | ------------------------------------------------------------------ |
-| `/api/v1/*`     | **The Developer API** (this site). Stable, documented, use it.     |
-| `/api/public/*` | Unauthenticated app routes used by the PaperOS UI. Not for you.    |
-| `/api/*`        | Internal app routes used by the PaperOS UI. Undocumented, changes. |
+| Path                                                        | What it is                                                                                                                        |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/v1/*`                                                 | **Org routes**: one org's data, plus registration. Stable, documented, use them.                                                  |
+| `/api/user/document`, `/api/user/rooms`, `/api/user/report` | **User routes**: what workspaces have sent or shared with the signed-in user. Documented, use them. See <a href="#user">User</a>. |
+| `POST /api/authn/access_token`                              | The exchange that gets the ID token the User routes take. See <a href="#user">User</a>.                                           |
+| `/api/public/*`                                             | Unauthenticated app routes used by the PaperOS UI. Not for you.                                                                   |
+| Other `/api/*`                                              | Internal app routes used by the PaperOS UI, including other `/api/user/*` routes. Undocumented, changes.                          |
 
-For PaperOS data, call the documented `/api/v1/*` routes. The separate deploy
+**How access is layered.** A user belongs to one or more workspaces (orgs), and
+a workspace's data is available only to its members, through the org routes. A
+workspace can also send or share specific items with a person by email or
+access code: documents to sign, report rows, rooms. The User routes return those
+items from every workspace, whether or not the user is a member. They are not a
+combined view of the user's workspaces.
+
+For PaperOS data, call the documented `/api/v1/*` routes and the routes under
+<a href="#user">User</a>. The separate deploy
 service also hosts the documented `/api/integrations/setup-request` workflow
 and a read-only `/api/integrations/users` proxy for the dashboard;
 these are separate from the PaperOS data endpoints. If you need an undocumented
@@ -62,7 +74,9 @@ For the **SSO gate** path:
    token** to **your backend** in a request header.
 3. Your backend sends that token to a Developer API URL naming the user's
    selected PaperOS workspace. PaperOS checks their access and obtains an
-   account-scoped token internally.
+   account-scoped token internally. For the <a href="#user">User</a> routes,
+   your backend first exchanges the token for an ID token and sends that
+   instead.
 4. The API returns the requested data, such as reports. Your backend returns
    only the data your UI needs and, if needed, stores it in your database.
 
@@ -137,16 +151,18 @@ forwards the signed-in user's **OAuth access token** to your app backend in the
 Bearer token. This identifies the user; it does **not** select a PaperOS workspace.
 
 The gate does not forward the ID token or refresh token to your app. Your backend
-does not need to convert the OAuth token into an ID token before using the API.
+does not need to convert the OAuth token into an ID token before using the
+`/api/v1/*` routes. For the <a href="#user">User</a> routes, exchange it for an
+ID token first.
 
 ## Which token is which?
 
-| Token                                   | What it represents                                                                                                                               | Default lifetime |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- |
-| OAuth access token                      | The signed-in user in the OAuth flow. This is what the SSO gate forwards.                                                                        | 1 hour           |
-| PaperOS ID token                        | The user's identity, without choosing an account. Also accepted as a user token by these APIs.                                                   | 24 hours         |
-| PaperOS access token without an account | A user token returned by the internal exchange when no account is selected. It does not grant extra workspace access compared with the ID token. | 1 hour           |
-| Account-scoped PaperOS access token     | A token containing a selected account after membership is checked.                                                                               | 1 hour           |
+| Token                                   | What it represents                                                                                                                              | Default lifetime |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| OAuth access token                      | The signed-in user in the OAuth flow. This is what the SSO gate forwards.                                                                       | 1 hour           |
+| PaperOS ID token                        | The user's identity, without choosing an account. The <a href="#user">User</a> routes take it; org routes also accept it as a user token.       | 24 hours         |
+| PaperOS access token without an account | Returned with the ID token by the exchange under <a href="#user">User</a>. It does not grant extra workspace access compared with the ID token. | 1 hour           |
+| Account-scoped PaperOS access token     | A token containing a selected account after membership is checked.                                                                              | 1 hour           |
 
 The response field name `access_token` alone does not tell you which of these
 flows issued it. The token without an account still needs account scoping to
@@ -180,16 +196,17 @@ accepted by some routes, but not consistently across the API.
 
 ### Data requests return data; token requests return tokens
 
-| Request                                      | Response                                                                         |
-| -------------------------------------------- | -------------------------------------------------------------------------------- |
-| `GET /api/v1/orgs/{org_id}/reports`          | The workspace's available reports.                                               |
-| `GET /api/v1/orgs/{org_id}/reports/{report}` | The requested report's data.                                                     |
-| `POST /api/v1/orgs/{org_id}/access-token`    | An account-scoped access token and metadata, **not** report data or an ID token. |
+| Request                                       | Response                                                                            |
+| --------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `GET /api/v1/orgs/{org_id}/reports`           | The workspace's available reports.                                                  |
+| `GET /api/v1/orgs/{org_id}/reports/{report}`  | The requested report's data.                                                        |
+| `POST /api/v1/orgs/{org_id}/access-token`     | An account-scoped access token and metadata, **not** report data or an ID token.    |
+| `POST /api/authn/access_token` with body `{}` | An ID token for the User routes, plus an access token you don't need. **Not** data. |
 
 Putting an org ID in a reports URL does not turn the response into a token.
-Token exchange is an internal step on the way to the report data. See the
-[current limitations](#current-workspace-scoping-limitations) before reusing an
-already account-scoped token.
+For org routes, token exchange is an internal step on the way to the report
+data. See the [current limitations](#current-workspace-scoping-limitations)
+before reusing an already account-scoped token.
 
 ## Token expiry
 
@@ -202,7 +219,8 @@ The gate's OAuth access token normally expires after **1 hour**. The gate is
 configured to attempt session renewal on requests after about 55 minutes; this
 is not a guarantee that every browser session renews successfully. So:
 
-- read the header **on every request**; don't cache the token
+- read the header **on every request**; don't cache the token, or an ID token
+  exchanged from it
 - if PaperOS returns `401 UNAUTHORIZED` (missing, malformed, expired, or
   invalid token), return 401 to your frontend and send the user back through
   sign-in if session renewal fails; do not retry in an endless reload loop

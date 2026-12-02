@@ -3,7 +3,7 @@ weight: 1300
 title: Forms
 ---
 
-# Forms
+## Forms
 
 Form uploads let you submit data to PaperOS as a CSV: capital statements built
 from your accounting data, bank transactions from a bank statement export, and
@@ -38,7 +38,7 @@ to notify those investors.
 | `bank_transactions`     | lines from a bank statement export               |
 | `send_capital_calls`    | capital calls to send to investors               |
 
-## List Forms
+### List Forms
 
 > `GET /api/v1/orgs/{org_id}/batch-types`
 
@@ -73,7 +73,7 @@ var { batch_types } = await resp.json();
 The authoritative list of forms available for this org. Each form's `type` is
 what you pass to the template and submission endpoints.
 
-## Get Form Template
+### Get Form Template
 
 > `GET /api/v1/orgs/{org_id}/batch-types/{type}/template`
 
@@ -126,7 +126,7 @@ starting point; required columns are marked with `*` there).
 | --------- | ------- | --------------------------------- |
 | `format`  | JSON    | `csv` returns the header-only CSV |
 
-## Dry Run
+### Dry Run
 
 > `POST /api/v1/orgs/{org_id}/batches?dry_run=true`
 
@@ -205,7 +205,7 @@ one or more rows. `blanks` lists each `line` (CSV line number, header is line 1)
 and `column`, up to 50 entries. Fill them in and dry run again. (Left
 unchecked, a blank `Investor.name` would create a nameless duplicate investor.)
 
-## Form(s) Submission
+### Form(s) Submission
 
 > `POST /api/v1/orgs/{org_id}/batches`
 

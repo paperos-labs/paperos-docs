@@ -7,7 +7,7 @@ title: Orgs
 
 An org (organization, "workspace") is a company, fund, or other entity in
 PaperOS. Everything else (reports, forms, records, documents) lives inside an
-org, so start here to find the `org_id` you'll use in every other call.
+org, so start here to find the `org_id` you'll use in those calls.
 
 This is not a GitHub organization. The API's public `org_...` ID and its internal
 numeric `account_id` identify the same PaperOS workspace. Prefer the public ID

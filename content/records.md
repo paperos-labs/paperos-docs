@@ -3,7 +3,7 @@ weight: 1400
 title: Records
 ---
 
-# Records
+## Records
 
 A record is a single entry in your workspace, such as an investor, an
 investment, or the org itself. Every report row is a record, so use these
@@ -22,7 +22,7 @@ row, or the `rec_id` returned when you create a record. (A report row's numeric
 Use records to **add or update one thing at a time**. For many rows at once,
 use [Forms](#forms).
 
-## Record Types and Fields
+### Record Types and Fields
 
 Every record has a `type`, and each type has its own set of `fields`. You'll
 need both to create and update records. A few common types:
@@ -37,7 +37,7 @@ need both to create and update records. A few common types:
 For the full list of record types and the fields relevant to your use case,
 reach out to your PaperOS contact.
 
-## List Records
+### List Records
 
 > `GET /api/v1/orgs/{org_id}/records?type={type_slug}`
 
@@ -84,7 +84,7 @@ var records = await resp.json();
 | `type`    | record type slug, such as `individual` (`*` for all types) |
 | `rec_ids` | comma-separated record ids (`rec_...`)                     |
 
-## Get One Record
+### Get One Record
 
 > `GET /api/v1/orgs/{org_id}/records/{rec_id}`
 
@@ -105,7 +105,7 @@ var record = await resp.json();
 Returns one record, in the same shape as the list items above. `{rec_id}` is
 the public `rec_...` id.
 
-## Create a Record
+### Create a Record
 
 > `POST /api/v1/orgs/{org_id}/records`
 
@@ -152,7 +152,7 @@ var { rec_id } = await resp.json();
 **Store the returned `rec_id` in your database immediately**, so a retry
 doesn't create a second record.
 
-## Update a Record
+### Update a Record
 
 > `PATCH /api/v1/orgs/{org_id}/records/{rec_id}`
 

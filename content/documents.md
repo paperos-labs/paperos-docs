@@ -3,12 +3,12 @@ weight: 1500
 title: Documents
 ---
 
-# Documents
+## Documents
 
 Documents in an org: uploaded files, generated documents (such as capital
 statement PDFs from a form upload), and documents waiting for signatures.
 
-## List Documents
+### List Documents
 
 > `GET /api/v1/orgs/{org_id}/documents`
 
