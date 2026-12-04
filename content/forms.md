@@ -1,11 +1,13 @@
 ---
 weight: 1300
-title: Forms
+title: Form Submissions
 ---
 
-## Forms
+<span id="forms"></span>
 
-Form uploads let you submit data to PaperOS as a CSV: capital statements built
+## Form Submissions
+
+Form submissions let you submit data to PaperOS as a CSV: capital statements built
 from your accounting data, bank transactions from a bank statement export, and
 so on. Each row in the CSV is one form, so you can submit a single form or many
 forms in the same request. PaperOS creates the records (and, for capital
