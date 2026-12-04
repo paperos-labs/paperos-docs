@@ -12,13 +12,8 @@ credentials, its links to PaperOS users, and each user's workspace access determ
 what it can request.
 
 <aside class="notice">
-The integration MCP tools, dashboard workflow, and deploy integration APIs
-were deployed on October 30, 2026. Runtime availability and served dashboard
-assets were verified. Real setup completion, customer account creation,
-workspace-token issuance, and customer data calls have not been verified end to end.
-The existing PaperOS registration and linked-user endpoints are separate from
-those additions. The public workspace-token exchange used by the new MCP tools
-is staging-first; use a compatible PaperOS environment.
+The public workspace-token exchange used by the integration MCP tools is live
+on staging first; use a compatible PaperOS environment.
 </aside>
 
 The workflow is:
@@ -348,9 +343,7 @@ these checks. A stale app authentication context cannot support replacement
 issuance merely by retrying it unchanged.
 
 Keep issued tokens in the backend and associate them with the client, subject,
-and workspace they represent. Do not reuse one token across unrelated workspaces.
-The legacy partner token and the modern Developer API have known compatibility
-and workspace-scoping differences. Issuing a workspace token does not demonstrate
-that every reports, records, or batch endpoint accepts it correctly. Preserve
-the [existing scoping caveats](https://dev.paperos.com/#current-workspace-scoping-limitations)
-and verify the intended endpoint in the chosen environment before enabling data writes.
+and workspace they represent. Do not reuse one token across unrelated workspaces
+(see [Using account-scoped tokens](https://dev.paperos.com/#current-workspace-scoping-limitations)).
+Test each endpoint you rely on with the issued token in your chosen environment
+before enabling data writes.

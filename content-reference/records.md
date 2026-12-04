@@ -179,8 +179,6 @@ var resInfos = await resp.json();
 
 Records are scoped to a specific account.
 
-TODO don't allow creating completely empty entities
-
 | Query     | Description                                                       |
 | --------- | ----------------------------------------------------------------- |
 | `type`    | the record type slug, such as `individual` or `org` (`*` for any) |

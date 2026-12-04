@@ -92,7 +92,7 @@ var orgInfo = await resp.json();
       "iat": "2023-09-19T22:25:54.000Z",
       "exp": null,
       "api_token": true,
-      "email": "services+test1@savvi.legal"
+      "email": "jane@example.com"
    },
    "method": "GET",
    "originalUrl": "/api/v1/org/debug?account_id=97"

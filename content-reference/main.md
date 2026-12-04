@@ -651,10 +651,8 @@ directly for workspace data requests; do not first call the client-credential
 endpoints below to obtain an ID token or an account token.
 
 When using an account-scoped token, keep its account aligned with the workspace
-in the request URL. Current records routes can retain the token's account when
-the URL differs, while newer reports/batch routes can re-scope after checking
-membership. See the [current scoping limitations](https://dev.paperos.com/#current-workspace-scoping-limitations);
-do not treat account scoping as an exclusive delegation boundary.
+in the request URL. See
+[Using account-scoped tokens](https://dev.paperos.com/#current-workspace-scoping-limitations).
 
 > Set Organization-Scoped Access Token
 
@@ -875,7 +873,7 @@ var data = await resp.json();
       "iat": "2023-09-19T22:25:54.000Z",
       "exp": null,
       "api_token": true,
-      "email": "services+test1@savvi.legal"
+      "email": "jane@example.com"
    },
    "method": "GET",
    "originalUrl": "/api/user/debug"

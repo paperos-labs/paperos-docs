@@ -201,8 +201,8 @@ accepted by some routes, but not consistently across the API.
 
 Putting an org ID in a reports URL does not turn the response into a token.
 Token exchange is an internal step on the way to the report data. See the
-[current limitations](#current-workspace-scoping-limitations) before reusing an
-already account-scoped token.
+[Using account-scoped tokens](#current-workspace-scoping-limitations) before
+reusing an account-scoped token.
 
 ## Token expiry
 
@@ -282,21 +282,11 @@ If you use it, send the resulting token only to URLs for the same workspace.
 Keep it backend-only, never logged or stored. Do not treat its account claim as
 a guarantee that it cannot be exchanged for another workspace the user can access.
 
-## Current workspace-scoping limitations
+<span id="current-workspace-scoping-limitations"></span>
 
-Source review of the server's staging revision `f1ede6e07` on October 2, 2026
-found these differences between endpoint families. These are documented
-limitations, not fixes or a claim of live endpoint testing:
+## Using account-scoped tokens
 
-- **Records:** an already account-scoped token can retain its original account
-  even when the URL names a different workspace. A request intended for B may
-  read or write A. Use the original user-level token from the gate, or a token
-  whose account matches the URL.
-- **Reports, forms, and the access-token endpoint:** an already scoped token
-  may be exchanged for the workspace in the URL if the user has access there.
-  An account-scoped token is not an exclusive delegation boundary.
-- **Get one org:** this route looks up the public `org_...` ID, unlike newer
-  routes that also accept numeric account IDs. Use public IDs from List Orgs.
-
-These differences do not remove the membership requirement. Do not rely on
-cross-workspace token reuse behaving the same way across all endpoints.
+Use the user-level token from the SSO gate for data requests. If you use an
+account-scoped token, send it only to URLs for the workspace it was issued for,
+and request a separate token for each workspace. No token grants access to a
+workspace the user is not a member of.

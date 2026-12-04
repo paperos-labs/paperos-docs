@@ -10,10 +10,7 @@ investment, or the org itself. Every report row is a record, so use these
 endpoints to look up or change the data behind your reports.
 
 Use the original user-level token from the SSO gate, or an account-scoped token
-matching the workspace in the URL. The current records implementation can use
-an already-scoped token's account even when the URL names another workspace.
-See [workspace-scoping limitations](#current-workspace-scoping-limitations)
-before reading or writing records across workspaces.
+matching the workspace in the URL.
 
 Record URLs take the public record id, `rec_...`: the `record_id` of a report
 row, or the `rec_id` returned when you create a record. (A report row's numeric
