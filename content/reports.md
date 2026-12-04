@@ -3,7 +3,7 @@ weight: 1200
 title: Reports
 ---
 
-# Reports
+## Reports
 
 Reports are the tables you see in PaperOS: capital statements, investors,
 commitments, and so on. Each row is a PaperOS record. This is the easiest way
@@ -11,7 +11,7 @@ to pull data out of an org.
 
 <aside class="notice">New: live on staging first.</aside>
 
-## List Reports
+### List Reports
 
 > `GET /api/v1/orgs/{org_id}/reports`
 
@@ -58,7 +58,7 @@ Which reports exist depends on the org. Slugs you will commonly see include
 `spv_equity`, and `spv_financings`. Use the slugs this endpoint returns rather
 than hard-coding a list.
 
-## Get Report Data
+### Get Report Data
 
 > `GET /api/v1/orgs/{org_id}/reports/{report}`
 
@@ -156,7 +156,7 @@ Things to know:
   `reveal_sensitive=true` unless you truly need the full value, and never store
   it.
 
-## Download as CSV
+### Download as CSV
 
 > `GET /api/v1/orgs/{org_id}/reports/{report}?format=csv`
 

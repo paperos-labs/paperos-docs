@@ -290,6 +290,12 @@ body {
     margin-top: 2em;
   }
 
+  // Slate clears the code column only on h1/h2. Endpoints inside the Orgs
+  // sub-sections are h3s that open with the `> VERB /path` blockquote.
+  > h3:has(+ blockquote) {
+    clear: both;
+  }
+
   h4,
   h5,
   h6 {

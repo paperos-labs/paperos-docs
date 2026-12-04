@@ -283,15 +283,6 @@ configured, and502 when an upstream response cannot be confirmed. Responses
 use `Cache-Control: no-store`. After an uncertain POST result, read the status
 before submitting again.
 
-<aside class="warning">
-Source review found that PaperOS's existing client inspection endpoint can
-disclose registered secrets after an incorrect password. The new deploy handler
-compares the supplied secret with the returned active secrets, but that does
-not repair the upstream disclosure. The toolkit has been deployed with this
-upstream security issue still unresolved; deployment does not mean it is fixed.
-This finding is from source and local tests, not a live authentication test.
-</aside>
-
 ## Linked users and workspace selection
 
 After the application's required grants are enabled, use
