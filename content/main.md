@@ -36,7 +36,7 @@ Check the partner guide's limitations and verification notes before using the
 integration.
 
 <aside class="notice">
-<strong>New:</strong> Reports, Form uploads, and the org access-token exchange
+<strong>New:</strong> Reports, Form Submissions, and the org access-token exchange
 are new and live on <strong>staging</strong> (<code>staging.paperos.dev</code>)
 first. Build against staging; they will reach production afterwards.
 </aside>

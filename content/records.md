@@ -17,7 +17,7 @@ row, or the `rec_id` returned when you create a record. (A report row's numeric
 `id` is not accepted here.)
 
 Use records to **add or update one thing at a time**. For many rows at once,
-use [Forms](#forms).
+use [Form Submissions](#form-submissions).
 
 ### Record Types and Fields
 

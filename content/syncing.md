@@ -39,8 +39,8 @@ CREATE TABLE paperos_records (
     UNIQUE (org_id, paperos_record_id)
 );
 
--- One row per batch upload attempt; prevents double submission.
-CREATE TABLE batch_uploads (
+-- One row per form submission attempt; prevents double submission.
+CREATE TABLE form_submissions (
     id           BIGSERIAL PRIMARY KEY,
     org_id       TEXT        NOT NULL,
     batch_type   TEXT        NOT NULL,          -- e.g. capital_statements
@@ -85,14 +85,14 @@ See the [end-to-end example](#end-to-end-example) for the code.
 immediately. `PATCH` to update, sending only changed fields. PATCH is last
 write wins, so re-read the record first if it may have been edited elsewhere.
 
-**Statements and other bulk data:** use a form upload.
+**Statements and other bulk data:** use a [form submission](#form-submissions).
 
 1. Build the CSV from the [template](#get-form-template) headers. Use each
    investor's name and email exactly as `investor_list` has them
    (`"Full Legal Name"`, `"Email Address"`) so rows match existing investors,
    and set `Investor.send_email_yes_or_no` to `No` unless you mean to email
    them.
-2. Hash the CSV and insert a `batch_uploads` row (`pending`). If the unique
+2. Hash the CSV and insert a `form_submissions` row (`pending`). If the unique
    constraint fails, this exact CSV was already sent; stop.
 3. [Dry run](#dry-run). Fix any `MISSING_COLUMNS` or `BLANK_REQUIRED_VALUES`
    before going on.

@@ -63,7 +63,7 @@ async function paperos(req, path, init = {}) {
    const resp = await fetch(`${PAPEROS_BASE_URL}${path}`, {
       ...init,
       headers: { ...init.headers, Authorization: `Bearer ${token}` },
-      // Form uploads generate PDFs before returning (~7s for one form, longer
+      // Form submissions generate PDFs before returning (~7s for one form, longer
       // for more forms), so allow several minutes.
       signal: init.signal ?? AbortSignal.timeout(10 * 60 * 1000),
    });
@@ -222,7 +222,7 @@ app.post("/api/orgs/:orgId/statements", async (req, res, next) => {
 
       // 2. ledger row; the unique key blocks re-sending the same CSV
       const ins = await pool.query(
-         `INSERT INTO batch_uploads (org_id, batch_type, file_name, csv_sha256)
+         `INSERT INTO form_submissions (org_id, batch_type, file_name, csv_sha256)
           VALUES ($1, $2, $3, $4)
           ON CONFLICT (org_id, batch_type, csv_sha256) DO NOTHING
           RETURNING id`,
@@ -243,7 +243,7 @@ app.post("/api/orgs/:orgId/statements", async (req, res, next) => {
       //    (MISSING_COLUMNS, BLANK_REQUIRED_VALUES etc. throw here)
       const check = await paperos(req, `${base}/batches?dry_run=true`, payload());
       await pool.query(
-         `UPDATE batch_uploads SET row_count = $2, status = 'submitted',
+         `UPDATE form_submissions SET row_count = $2, status = 'submitted',
                  updated_at = now() WHERE id = $1`,
          [uploadId, check.rows],
       );
@@ -252,7 +252,7 @@ app.post("/api/orgs/:orgId/statements", async (req, res, next) => {
       posted = true;
       const batch = await paperos(req, `${base}/batches`, payload());
       await pool.query(
-         `UPDATE batch_uploads
+         `UPDATE form_submissions
              SET status = 'succeeded', file_id = $2, batch_url = $3,
                  response = $4, updated_at = now()
            WHERE id = $1`,
@@ -265,13 +265,13 @@ app.post("/api/orgs/:orgId/statements", async (req, res, next) => {
    } catch (err) {
       if (uploadId && !posted) {
          // Failed before the real upload: nothing was sent, free the ledger slot.
-         await pool.query("DELETE FROM batch_uploads WHERE id = $1", [uploadId]);
+         await pool.query("DELETE FROM form_submissions WHERE id = $1", [uploadId]);
       } else if (uploadId) {
          // A 4xx means PaperOS rejected it. Anything else (5xx, timeout, network)
          // means we don't know whether it landed: check the report before resending.
          const status = err.status >= 400 && err.status < 500 ? "failed" : "unknown";
          await pool.query(
-            `UPDATE batch_uploads SET status = $2, response = $3, updated_at = now()
+            `UPDATE form_submissions SET status = $2, response = $3, updated_at = now()
               WHERE id = $1`,
             [uploadId, status, JSON.stringify(err.body ?? { message: err.message })],
          );

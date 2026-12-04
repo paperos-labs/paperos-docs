@@ -209,8 +209,8 @@ var sharedForms = await resp.json();
 ```
 
 Lists the forms that workspaces have shared with the signed-in user to fill
-in, across all workspaces. These are not the form uploads under
-[Forms](#forms).
+in, across all workspaces. These are not the form submissions under
+[Form Submissions](#form-submissions).
 
 - A form is listed when any email on the user's account is among its
   recipients, whatever its state. Workspace membership is not required.

@@ -41,5 +41,5 @@ restarting).
 
 <aside class="warning">
 Retrying is safe for <code>GET</code> requests. Never automatically retry a
-form upload <code>POST</code>; it is not idempotent.
+form submission <code>POST</code>; it is not idempotent.
 </aside>
