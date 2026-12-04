@@ -8,7 +8,9 @@ title: Quickstart
 The **PaperOS Developer API** lets your app read and write the data in a PaperOS
 organization (a "workspace"): pull reports such as capital statements and
 investor lists, submit forms such as statements built from bank or accounting exports,
-add and update records, and keep your own database in sync.
+add and update records, and keep your own database in sync. It also lists what
+workspaces have sent or shared with the signed-in user: documents, rooms, and
+shared reports.
 
 This quickstart covers the common jobs. The [full API reference](/reference/)
 documents everything else (OIDC clients, workflows, and more).
@@ -41,13 +43,23 @@ first. Build against staging; they will reach production afterwards.
 
 ## What counts as the Developer API
 
-| Path            | What it is                                                         |
-| --------------- | ------------------------------------------------------------------ |
-| `/api/v1/*`     | **The Developer API** (this site). Stable, documented, use it.     |
-| `/api/public/*` | Unauthenticated app routes used by the PaperOS UI. Not for you.    |
-| `/api/*`        | Internal app routes used by the PaperOS UI. Undocumented, changes. |
+| Path                                                                                          | What it is                                                                                                                                |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/v1/*`                                                                                   | **Org routes**: one org's data, plus registration. Stable, documented, use them.                                                          |
+| `/api/v1/user/documents`, `/api/v1/user/reports`, `/api/user/rooms`, `/api/user/shared-forms` | **User routes**: what workspaces have sent or shared with the signed-in user. Stable, documented, use them. See <a href="#user">User</a>. |
+| `/api/public/*`                                                                               | Unauthenticated app routes used by the PaperOS UI. Not for you.                                                                           |
+| Other `/api/*`                                                                                | Internal app routes used by the PaperOS UI, including other `/api/user/*` routes. Undocumented, changes.                                  |
 
-For PaperOS data, call the documented `/api/v1/*` routes. The separate deploy
+**How access is layered.** A user belongs to one or more workspaces (orgs), and
+a workspace's data is available only to its members, through the org routes. A
+workspace can also send or share specific items with a person by email or
+access code: documents to sign, forms to fill in, report rows, rooms. The User
+routes return those
+items from every workspace, whether or not the user is a member. They are not a
+combined view of the user's workspaces.
+
+For PaperOS data, call the documented `/api/v1/*` routes and the routes under
+<a href="#user">User</a>. The separate deploy
 service also hosts the documented `/api/integrations/setup-request` workflow
 and a read-only `/api/integrations/users` proxy for the dashboard;
 these are separate from the PaperOS data endpoints. If you need an undocumented
@@ -62,7 +74,8 @@ For the **SSO gate** path:
    token** to **your backend** in a request header.
 3. Your backend sends that token to a Developer API URL naming the user's
    selected PaperOS workspace. PaperOS checks their access and obtains an
-   account-scoped token internally.
+   account-scoped token internally. The <a href="#user">User</a> routes take
+   the same token, with no workspace in the URL.
 4. The API returns the requested data, such as reports. Your backend returns
    only the data your UI needs and, if needed, stores it in your database.
 
