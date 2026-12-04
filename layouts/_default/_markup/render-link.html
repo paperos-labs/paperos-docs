@@ -1,0 +1,9 @@
+{{- /*
+  docuapi renders every content file into one page, so in-page links such as
+  [Forms](#form-submissions) must stay as bare fragments. Hugo's built-in link
+  hook would resolve them against each file's own URL (/forms/#...), which
+  does not exist on this site.
+*/ -}}
+{{- $dest := .Destination -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>
+{{- /* chomp trailing newline */ -}}
