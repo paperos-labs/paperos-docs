@@ -103,6 +103,10 @@ baseurl = "https://dev.paperos.com/reference/"
 
 # Modify
 
+- `./static/terms/index.html` is the standalone Platform Terms of Service page, served at
+  `https://dev.paperos.com/terms/`. It is plain HTML, not a Hugo content page, so edit it directly.
+  `./scripts/build.sh` removes its copy from `./public/reference/`.
+
 - the names of the files in `./content/` (quickstart) and
   `./content-reference/` (full reference) are arbitrary; order comes from
   `weight` in the front matter
